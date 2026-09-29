@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML・CSS・JavaScript とWebブラウザ ― 仕様・動作原理・歴史の変遷 総合調査報告書</title>
+<style>
+:root{
+  --ink:#1f2733;--sub:#5a6a7a;--line:#d8dee6;--bg:#f4f6f9;--card:#ffffff;
+  --accent:#0f5aa0;--accent-dark:#0a3f72;--accent-pale:#e8f1fa;
+  --html-c:#c4451c;--css-c:#1c6cc4;--js-c:#b8860b;--br-c:#2e7d4f;
+  --warn-bg:#fdf3e3;--warn-line:#e0b45c;--note-bg:#eef6ee;--note-line:#7cae7c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Yu Gothic UI","Meiryo","Hiragino Kaku Gothic ProN",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85;font-size:15.5px;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px;}
+header.hero{background:linear-gradient(135deg,#0a3f72 0%,#0f5aa0 55%,#1c7ac4 100%);color:#fff;padding:46px 20px 38px;}
+header.hero .inner{max-width:1080px;margin:0 auto;}
+header.hero .kicker{font-size:13px;letter-spacing:.18em;opacity:.85;margin-bottom:10px;}
+header.hero h1{font-size:27px;line-height:1.5;font-weight:700;}
+header.hero .meta{margin-top:16px;font-size:13px;opacity:.9;display:flex;gap:20px;flex-wrap:wrap;}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 28px;margin:28px 0;}
+nav.toc h2{font-size:16px;color:var(--accent-dark);margin-bottom:12px;border:none;padding:0;}
+nav.toc ol{margin-left:1.4em;columns:2;column-gap:40px;font-size:14px;}
+nav.toc li{margin:4px 0;break-inside:avoid;}
+nav.toc a{color:var(--accent);text-decoration:none;}
+nav.toc a:hover{text-decoration:underline;}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px 34px;margin:26px 0;}
+h2{font-size:21px;color:var(--accent-dark);border-left:6px solid var(--accent);padding-left:14px;margin-bottom:20px;line-height:1.4;}
+h3{font-size:17px;color:var(--accent-dark);margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent-pale);}
+h4{font-size:15.5px;color:#333;margin:20px 0 8px;}
+p{margin:10px 0;}
+ul,ol{margin:10px 0 10px 1.6em;}
+li{margin:5px 0;}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.8px;}
+th{background:var(--accent-pale);color:var(--accent-dark);padding:9px 11px;border:1px solid var(--line);text-align:left;white-space:nowrap;}
+td{padding:8px 11px;border:1px solid var(--line);vertical-align:top;}
+tr:nth-child(even) td{background:#fafbfd;}
+.tbl-scroll{overflow-x:auto;}
+code{font-family:"Consolas","Cascadia Code",monospace;background:#eef1f5;border:1px solid #dde3ea;border-radius:4px;padding:1px 6px;font-size:.88em;color:#8a2b2b;}
+pre{background:#20262e;color:#dde5ee;border-radius:8px;padding:16px 18px;overflow-x:auto;margin:14px 0;font-size:13px;line-height:1.7;}
+pre code{background:none;border:none;color:inherit;padding:0;}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:4px;padding:2px 9px;margin-right:6px;vertical-align:middle;color:#fff;}
+.tag.html{background:var(--html-c);}.tag.css{background:var(--css-c);}.tag.js{background:var(--js-c);}.tag.br{background:var(--br-c);}
+.box{border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14.5px;}
+.box.warn{background:var(--warn-bg);border-left:5px solid var(--warn-line);}
+.box.note{background:var(--note-bg);border-left:5px solid var(--note-line);}
+.box.key{background:var(--accent-pale);border-left:5px solid var(--accent);}
+.box .ttl{font-weight:700;margin-bottom:4px;}
+.timeline{list-style:none;margin:14px 0;padding-left:0;}
+.timeline>li{position:relative;padding:0 0 14px 118px;margin:0;border-left:none;}
+.timeline>li::before{content:"";position:absolute;left:96px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--accent);}
+.timeline>li::after{content:"";position:absolute;left:100px;top:18px;bottom:-6px;width:1.5px;background:var(--line);}
+.timeline>li:last-child::after{display:none;}
+.timeline .yr{position:absolute;left:0;top:0;width:88px;text-align:right;font-weight:700;color:var(--accent-dark);font-size:13.5px;}
+.src{font-size:12.5px;color:var(--sub);margin-top:18px;border-top:1px dashed var(--line);padding-top:10px;}
+.src a{color:var(--accent);}
+a.ext{color:var(--accent);}
+footer{color:var(--sub);font-size:12.5px;text-align:center;margin-top:40px;}
+@media(max-width:760px){nav.toc ol{columns:1;}section{padding:22px 18px;}.timeline>li{padding-left:0;padding-top:22px;}.timeline .yr{position:static;display:block;text-align:left;width:auto;}.timeline>li::before,.timeline>li::after{display:none;}}
+@media print{body{background:#fff;}section{border:none;page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="inner">
+    <div class="kicker">TECHNICAL RESEARCH REPORT</div>
+    <h1>「HTML・CSS・JavaScript」と「Webブラウザ」<br>仕様・動作原理・歴史の変遷 ― 総合調査報告書</h1>
+    <div class="meta">
+      <span>作成日：2026年8月9日</span>
+      <span>調査方法：体系知識の整理＋2026年8月時点のWeb検索による最新動向の裏取り</span>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+
+<nav class="toc">
+<h2>目次</h2>
+<ol>
+  <li><a href="#s1">Web誕生の前史と三層構造の全体像</a></li>
+  <li><a href="#s2">HTML ― 仕様の歴史と変遷</a></li>
+  <li><a href="#s3">HTML ― 動作原理（パースとDOM構築）</a></li>
+  <li><a href="#sdom">DOM ― 仕様の歴史・構造・操作・イベントモデル</a></li>
+  <li><a href="#s4">CSS ― 仕様の歴史と変遷</a></li>
+  <li><a href="#s5">CSS ― 動作原理（カスケードとレンダリング）</a></li>
+  <li><a href="#s6">JavaScript ― 言語の歴史と変遷</a></li>
+  <li><a href="#s7">JavaScript ― 動作原理（エンジンとイベントループ）</a></li>
+  <li><a href="#s8">Webブラウザ ― 歴史（ブラウザ戦争とエンジンの系譜)</a></li>
+  <li><a href="#s9">Webブラウザ ― 動作原理（アーキテクチャと表示までの全工程）</a></li>
+  <li><a href="#s10">標準化体制 ― W3C・WHATWG・TC39・IETF と Interop / Baseline</a></li>
+  <li><a href="#s11">総合年表（1945〜2026）</a></li>
+  <li><a href="#s12">出典・参考資料／本報告書の留意事項</a></li>
+</ol>
+</nav>
+
+<!-- ============ S1 ============ -->
+<section id="s1">
+<h2>1. Web誕生の前史と三層構造の全体像</h2>
+
+<h3>1-1. 本報告書の対象範囲</h3>
+<p>本報告書は、Webページを構成する3つの言語 <strong>HTML（構造）・CSS（装飾）・JavaScript（振る舞い）</strong> と、それらを解釈・実行して画面に表示する <strong>Webブラウザ</strong> について、(1)仕様がどう定められているか、(2)内部でどう動作するか、(3)1990年前後の誕生から2026年現在までにどう変遷してきたか、の3点を体系的に整理したものです。歴史的事実は確立した一次情報（各標準化団体の公式文書等）に基づき、2025〜2026年の直近動向はWeb検索で裏取りした内容を出典付きで記載しています。数値等で情報源により幅があるものは、幅があることを明示しています。</p>
+
+<div class="box key">
+<div class="ttl">最初に押さえるべき全体構造 ― 「3言語＋1実行環境」の役割分担</div>
+<ul>
+<li><span class="tag html">HTML</span><strong>文書の構造と意味</strong>を記述するマークアップ言語。「これは見出し」「これは段落」「これはナビゲーション」という意味付けを行う。仕様はWHATWGの「HTML Living Standard」。</li>
+<li><span class="tag css">CSS</span><strong>見た目（装飾・レイアウト）</strong>を記述するスタイルシート言語。色・余白・配置・アニメーション等を担当。仕様はW3Cが多数のモジュールに分けて策定。</li>
+<li><span class="tag js">JavaScript</span><strong>動的な振る舞い</strong>を記述するプログラミング言語。言語コア仕様はEcma InternationalのTC39が「ECMAScript」として策定し、ブラウザ固有のAPI（DOM操作、fetch等)はWHATWG/W3Cが策定するという二層構造。</li>
+<li><span class="tag br">ブラウザ</span>上記3言語を解釈し、ネットワーク通信・レンダリング・セキュリティ制御まで担う<strong>実行環境</strong>。中核部品は「レンダリングエンジン」（Blink/WebKit/Gecko）と「JavaScriptエンジン」（V8/JavaScriptCore/SpiderMonkey）。</li>
+</ul>
+</div>
+
+<h3>1-2. 前史 ― ハイパーテキストという発想（1945〜1989）</h3>
+<p>Webの根幹にある「文書同士をリンクで結ぶ」という発想は、Web誕生の40年以上前から存在していました。</p>
+<ul class="timeline">
+<li><span class="yr">1945年</span>米国の科学技術者ヴァネヴァー・ブッシュが論文「As We May Think」で、文書を連想的に結び付けて閲覧する機械 <strong>Memex</strong> の構想を発表。ハイパーテキストの思想的源流とされる。</li>
+<li><span class="yr">1965年</span>テッド・ネルソンが「<strong>ハイパーテキスト（hypertext）</strong>」という語を考案。全文書を相互参照可能にする「Project Xanadu」を構想（実用化には至らず）。</li>
+<li><span class="yr">1968年</span>ダグラス・エンゲルバートが「The Mother of All Demos」と後に呼ばれる公開デモで、マウス・ウィンドウ・ハイパーリンク・共同編集を実演。</li>
+<li><span class="yr">1986年</span>文書構造をタグで記述する汎用マークアップ言語 <strong>SGML</strong> が ISO 8879 として国際標準化。HTMLはこのSGMLの応用（簡易版）として設計されることになる。</li>
+</ul>
+
+<h3>1-3. Webの誕生（1989〜1994）</h3>
+<ul class="timeline">
+<li><span class="yr">1989年3月</span>欧州原子核研究機構（CERN）の<strong>ティム・バーナーズ＝リー</strong>が、研究所内の情報散逸問題を解決する分散ハイパーテキストシステムの提案書「Information Management: A Proposal」を提出。上司マイク・センドールの評価は「Vague but exciting（曖昧だが刺激的）」だった。</li>
+<li><span class="yr">1990年</span>バーナーズ＝リーがNeXTワークステーション上で、世界初のブラウザ兼エディタ「<strong>WorldWideWeb</strong>」（後にNexusと改名）、最初のWebサーバー（httpd）、最初のWebページ（info.cern.ch）を開発。この過程で <strong>HTML・HTTP・URI</strong> という3つの基盤技術が生まれた。</li>
+<li><span class="yr">1991年8月</span>ニュースグループ alt.hypertext への投稿でWWWプロジェクトが一般公開される。</li>
+<li><span class="yr">1993年4月</span>CERNがWWW技術を<strong>ロイヤリティフリー（無償・権利主張なし）</strong>で公開すると宣言。この決断が、特定企業の独占物にならない「開かれたWeb」の決定的な出発点となった。</li>
+<li><span class="yr">1994年10月</span>バーナーズ＝リーがMITに移り、Web標準化団体 <strong>W3C（World Wide Web Consortium）</strong> を設立。</li>
+</ul>
+
+<div class="box note">
+<div class="ttl">補足：なぜ「開かれた標準」が重要だったか</div>
+<p>同時代の競合技術（Gopher等）は、ライセンス課金の可能性が示唆された途端に利用が急減した経緯があります。Webが勝ち残った要因として、技術的優位性だけでなく「誰でも無償で実装・利用できる」という法的な開放性が挙げられるのが通説です。以降の歴史でも「仕様を誰が・どう決めるか」がHTML/CSS/JS全ての変遷を貫く主題になります（第11章で詳述）。</p>
+</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section id="s2">
+<h2>2. <span class="tag html">HTML</span>仕様の歴史と変遷</h2>
+
+<h3>2-1. バージョン変遷の全体像</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>版</th><th>年</th><th>策定主体</th><th>主な内容・位置付け</th></tr>
+<tr><td>HTML Tags（最初の文書）</td><td>1991</td><td>バーナーズ＝リー個人</td><td>正式仕様ではないメモ。<code>&lt;a&gt;</code> <code>&lt;h1&gt;</code>〜<code>&lt;h6&gt;</code> <code>&lt;p&gt;</code> 等、約20種の要素のみ。画像すら無い</td></tr>
+<tr><td>HTML 2.0（RFC 1866）</td><td>1995年11月</td><td>IETF</td><td>初の正式標準。フォーム（<code>&lt;form&gt;</code> <code>&lt;input&gt;</code>）、画像（<code>&lt;img&gt;</code>）等、当時の実装の追認が中心</td></tr>
+<tr><td>HTML 3.0（廃案）</td><td>1995</td><td>IETF→W3C</td><td>数式・表など野心的すぎて実装が追い付かず廃案。「実装可能性を無視した仕様は死ぬ」教訓の初例</td></tr>
+<tr><td>HTML 3.2</td><td>1997年1月</td><td>W3C</td><td>W3C初のHTML勧告。現実路線に転換し、NetscapeとIEの独自拡張（<code>&lt;font&gt;</code>、表、アプレット等）を追認</td></tr>
+<tr><td>HTML 4.0 / 4.01</td><td>1997年12月 / 1999年12月</td><td>W3C</td><td>「構造と装飾の分離」を初めて明確化（装飾はCSSへ）。Strict / Transitional / Frameset の3 DTD。国際化・アクセシビリティ対応</td></tr>
+<tr><td>XHTML 1.0 / 1.1</td><td>2000年1月 / 2001年5月</td><td>W3C</td><td>HTMLをXML文法で書き直したもの。タグの閉じ忘れ等を許さない厳格文法</td></tr>
+<tr><td>XHTML 2.0（廃案）</td><td>〜2009</td><td>W3C</td><td>後方互換性を捨てた理想主義的仕様。ブラウザベンダーの支持を得られず2009年に作業グループ解散</td></tr>
+<tr><td>HTML5</td><td>草案2008年1月 / 勧告2014年10月28日</td><td>WHATWG→W3C</td><td>アプリケーション基盤としてのHTML。セマンティック要素、<code>&lt;video&gt;</code> <code>&lt;canvas&gt;</code>、パースアルゴリズムの完全定義</td></tr>
+<tr><td>HTML 5.1 / 5.2</td><td>2016 / 2017</td><td>W3C</td><td>W3C独自のスナップショット版。後述の通り2021年に廃止（superseded）</td></tr>
+<tr><td><strong>HTML Living Standard</strong></td><td>2011〜現在</td><td>WHATWG</td><td><strong>現在唯一の正式なHTML仕様</strong>。バージョン番号を持たず継続的に更新される「生きた標準」</td></tr>
+</table>
+</div>
+
+<h3>2-2. 転換点①：XHTML路線の挫折とWHATWG設立（2004）</h3>
+<p>2000年代前半のW3Cは、HTMLをXMLベースのXHTMLへ全面移行させる方針でした。しかしXHTML 2.0は既存のWebページとの互換性を捨てる設計で、「世界中の既存ページが表示できなくなる仕様」にブラウザベンダーは従えませんでした。</p>
+<p>2004年のW3Cワークショップで、Mozilla と Opera が提出した「後方互換を保ちつつWebアプリケーション機能を拡張する」提案が投票で否決されると、<strong>Apple・Mozilla・Opera の技術者たちはW3Cの外に WHATWG（Web Hypertext Application Technology Working Group）を設立</strong>し、独自に「Web Applications 1.0」の策定を開始しました。編集者はIan Hickson（当時Opera、後にGoogle）。これが後のHTML5の実体です。</p>
+<div class="box key">
+<div class="ttl">この分裂が示した原則</div>
+<p>「仕様の正統性は、標準化団体の権威ではなく<strong>ブラウザが実際に実装するかどうか</strong>で決まる」。W3Cは2007年にWHATWGの成果物をHTML5として取り込む形で事実上路線転換し、XHTML 2.0は2009年に正式に打ち切られました。</p>
+</div>
+
+<h3>2-3. 転換点②：HTML5の設計思想</h3>
+<p>HTML5（2008年初公開草案、2014年W3C勧告）は単なる新要素の追加ではなく、設計思想の転換でした。</p>
+<ul>
+<li><strong>「文書」から「アプリケーション基盤」へ</strong>：<code>&lt;video&gt;</code> <code>&lt;audio&gt;</code>（プラグイン不要のメディア再生）、<code>&lt;canvas&gt;</code>(2D描画)、オフライン機能、ドラッグ＆ドロップ等を標準装備。当時FlashやSilverlightが担っていた領域をHTML標準に取り込んだ。2010年のSteve Jobs「Thoughts on Flash」公開書簡（iPhoneはFlash非対応でHTML5を推す宣言）が普及を決定づけ、Flashは2020年末にサポート終了。</li>
+<li><strong>セマンティック要素の導入</strong>：<code>&lt;header&gt;</code> <code>&lt;nav&gt;</code> <code>&lt;main&gt;</code> <code>&lt;article&gt;</code> <code>&lt;section&gt;</code> <code>&lt;footer&gt;</code> 等。<code>&lt;div&gt;</code>の羅列だった文書に機械可読な意味を与え、アクセシビリティ（スクリーンリーダー）と検索エンジンの解釈を改善。</li>
+<li><strong>パース（構文解析）アルゴリズムの完全定義</strong>：それまで各ブラウザ任せだった「壊れたHTMLの解釈方法」を、仕様として一字一句レベルで定義（第3章で詳述）。ブラウザ間の表示差異の最大の原因を仕様レベルで解消した、地味だが最重要の成果とされる。</li>
+<li><strong>フォームの強化</strong>：<code>type="date"</code> <code>type="email"</code> 等の入力型、<code>required</code> <code>pattern</code> 等の宣言的バリデーション。</li>
+</ul>
+
+<h3>2-4. 転換点③：Living Standard への一本化（2011〜2021）</h3>
+<ul class="timeline">
+<li><span class="yr">2011年</span>WHATWGとW3Cの方針が再び分岐。W3Cは「HTML5」として版を確定させたい、WHATWGは「完成」を宣言せず継続更新したい。WHATWGは仕様名から版番号を外し「<strong>HTML Living Standard</strong>」と改称。</li>
+<li><span class="yr">2014年</span>W3CがHTML5を勧告として公開。以後もW3C版（5.1、5.2）とWHATWG版が並存し、内容の食い違いが実務上の混乱を生んだ。</li>
+<li><span class="yr">2019年5月</span>両団体が覚書（MOU）を締結。<strong>HTMLとDOMの仕様はWHATWGのリポジトリで一本化</strong>し、W3CはWHATWGのレビュー草案をW3C勧告として承認する役割に回ることで合意。</li>
+<li><span class="yr">2021年</span>覚書更新。W3CのHTML 5.x系勧告は正式に廃止（superseded）となり、Web IDL等の関連仕様もWHATWGへ移管。<strong>以後「HTML5」という規格は存在せず、HTML仕様は常に最新のLiving Standardのみ</strong>。2026年8月時点でも継続的に更新されている（直近の更新は2026年7月と確認）。</li>
+</ul>
+<div class="box warn">
+<div class="ttl">実務上の注意</div>
+<p>現在「HTML5」は規格名ではなく、「モダンHTMLとその周辺API群」を指す通称として使われています。仕様の正本は <a class="ext" href="https://html.spec.whatwg.org/" target="_blank" rel="noopener">html.spec.whatwg.org</a> のみで、DOCTYPE宣言が <code>&lt;!DOCTYPE html&gt;</code> と版番号を持たないのもLiving Standard方式を反映したものです。</p>
+</div>
+
+<h3>2-5. Living Standard 移行後の主な機能追加（2014〜2026）</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>時期（概ね）</th><th>機能</th><th>概要</th></tr>
+<tr><td>2014〜2018</td><td>Custom Elements / Shadow DOM / <code>&lt;template&gt;</code>（Web Components）</td><td>再利用可能な独自要素を定義する仕組み。v1仕様が全主要ブラウザに揃ったのは2018〜2020年頃</td></tr>
+<tr><td>2017〜2019</td><td><code>loading="lazy"</code>、<code>&lt;picture&gt;</code>/<code>srcset</code>普及</td><td>画像の遅延読み込み・レスポンシブ画像が標準機能に</td></tr>
+<tr><td>2022</td><td><code>&lt;dialog&gt;</code> 全ブラウザ対応</td><td>モーダルダイアログの標準実装（フォーカス管理・inert背景を内蔵）</td></tr>
+<tr><td>2024</td><td>Popover API（<code>popover</code>属性）</td><td>JS最小限でポップオーバーUIを実現。2024年に全主要エンジン対応（Baseline入り）</td></tr>
+<tr><td>2025〜2026</td><td>Invoker Commands（<code>command</code>/<code>commandfor</code>属性）、<code>popover="hint"</code> 等</td><td>ボタンと対象要素の宣言的関連付け。Interop 2026の重点分野にも選定（検索で確認）</td></tr>
+</table>
+</div>
+<p class="src">主要出典：<a class="ext" href="https://html.spec.whatwg.org/multipage/introduction.html" target="_blank" rel="noopener">HTML Standard - History（WHATWG公式）</a> / <a class="ext" href="https://www.w3.org/2021/03/WHATWG-W3C-MOU.html" target="_blank" rel="noopener">WHATWG-W3C覚書（2021年更新版）</a></p>
+</section>
+
+<!-- ============ S3 ============ -->
+<section id="s3">
+<h2>3. <span class="tag html">HTML</span>動作原理 ― パースとDOM構築</h2>
+
+<h3>3-1. HTMLパースの2段階：トークン化と木構築</h3>
+<p>ブラウザはHTML文書（ただのテキスト）を受け取ると、次の2段階で <strong>DOM（Document Object Model）ツリー</strong> というメモリ上の木構造に変換します。この手順はHTML Living Standardが状態機械（ステートマシン）として完全に定義しており、どのブラウザでも同じ入力から同じDOMが得られます。</p>
+<ol>
+<li><strong>トークン化（Tokenization）</strong>：文字列を1文字ずつ読み、「開始タグ」「終了タグ」「テキスト」「コメント」「DOCTYPE」というトークン列に分解する。仕様には約80の状態（「タグオープン状態」「属性名状態」等）が定義されている。</li>
+<li><strong>木構築（Tree Construction）</strong>：トークンを受け取り、「挿入モード」（in body、in table 等 約23種）に応じてDOMツリーにノードを追加していく。</li>
+</ol>
+
+<h3>3-2. HTMLの最大の特徴：エラーで止まらない</h3>
+<p>HTMLパーサーは<strong>文法エラーで停止しません</strong>。タグの閉じ忘れ、入れ子の交差（<code>&lt;b&gt;&lt;i&gt;&lt;/b&gt;&lt;/i&gt;</code>）、表の中の不正な要素など、あらゆる「壊れた」入力に対する復旧手順が仕様で定義されています。代表的な仕組み：</p>
+<ul>
+<li><strong>タグの自動補完</strong>：<code>&lt;html&gt;</code> <code>&lt;head&gt;</code> <code>&lt;body&gt;</code> が無くても自動生成される。<code>&lt;p&gt;</code>の閉じタグ省略も仕様上正当。</li>
+<li><strong>Adoption Agency Algorithm</strong>：交差した入れ子タグ（<code>&lt;b&gt;&lt;i&gt;&lt;/b&gt;&lt;/i&gt;</code>型）を整合的な木に組み替える専用アルゴリズム。</li>
+<li><strong>Foster Parenting</strong>：<code>&lt;table&gt;</code>内に置かれた不正なテキストや要素を、表の直前に「里子に出す」処理。</li>
+</ul>
+<div class="box key">
+<div class="ttl">なぜエラー許容なのか ― 歴史的背景</div>
+<p>Web黎明期、手書きの不完全なHTMLでも「とにかく表示してくれる」寛容さが普及の原動力でした。一方その復旧処理はブラウザごとにバラバラで、これが1990〜2000年代の表示互換性問題の主因でした。HTML5がエラー処理を含めてパースを完全定義（2008年頃）したことで、「同じ壊れたHTMLは全ブラウザで同じDOMになる」ことが初めて保証されました。XHTMLの「エラーなら表示を拒否する」厳格路線が実務に受け入れられなかったのと対照的です。</p>
+</div>
+
+<h3>3-3. JavaScriptによるパース停止と先読み</h3>
+<p>パース中に <code>&lt;script&gt;</code> に出会うと、スクリプトが <code>document.write()</code> でHTML自体を書き換え得るため、<strong>パーサーは停止してJSの取得・実行を待ちます</strong>（パーサーブロッキング）。この待ち時間対策として現代のブラウザは以下を実装しています。</p>
+<ul>
+<li><strong>プリロードスキャナ（投機的パース）</strong>：本パーサーが止まっている間も、別処理が残りのHTMLを先読みして画像・CSS・JSのダウンロードだけ先行開始する。</li>
+<li><strong><code>defer</code> / <code>async</code> 属性</strong>：<code>defer</code>はパース完了後に文書順で実行、<code>async</code>はダウンロード完了次第すぐ実行。いずれもパーサーを止めない。近年は <code>type="module"</code>（既定でdefer相当）も一般化。</li>
+</ul>
+
+<h3>3-4. パースの成果物としてのDOM</h3>
+<p>以上の工程の成果物が<strong>DOMツリー</strong>です。DOMは単なるパース結果ではなく、JavaScriptから文書を読み書きするための標準APIそのものでもあり、独自の仕様史（DOM Level 0〜Living Standard）を持つため、<strong>次の第4章で独立して詳述</strong>します。</p>
+</section>
+
+<!-- ============ SDOM ============ -->
+<section id="sdom">
+<h2>4. <span class="tag html">DOM</span>仕様の歴史・構造・操作・イベントモデル</h2>
+
+<h3>4-1. DOMとは ― 「木構造」と「API」の二面性</h3>
+<p><strong>DOM（Document Object Model）</strong>は、(1)パース済み文書をメモリ上で表現する<strong>木構造（ツリー）</strong>であると同時に、(2)その木をプログラムから読み書きするための<strong>標準API</strong>でもあります。現在の正式仕様はWHATWGの<a class="ext" href="https://dom.spec.whatwg.org/" target="_blank" rel="noopener">DOM Standard</a>（Living Standard）で、要素の意味ごとの具体的なインターフェース（<code>HTMLInputElement</code>等）はHTML Living Standard側が定義するという分担です。</p>
+<div class="box key">
+<div class="ttl">押さえるべき基本性質</div>
+<ul>
+<li><strong>DOMはHTMLソースではない</strong>：パースと自動補正（第3章）を経た「結果」であり、JSによる変更も反映された「現在の状態」。開発者ツールのElementsパネルに見えるのはDOM。「ページのソース表示」で見えるのは元のHTML。</li>
+<li><strong>生きた木</strong>：DOMへの変更は文書の状態を直接変える。画面への反映はレンダリングパイプライン（第6章・第10章）を経て行われる。</li>
+<li><strong>言語中立の設計</strong>：仕様はインターフェース記述言語（Web IDL）で書かれ、元来はJavaScript専用ではない（かつてはJavaやPythonのDOM実装も想定されていた）。実務上はほぼJSから使われるが、この出自がAPIの冗長さ（後述のjQuery流行の一因）につながった。</li>
+</ul>
+</div>
+
+<h3>4-2. DOM仕様の歴史 ― ブラウザ戦争の落とし子から Living Standard へ</h3>
+<ul class="timeline">
+<li><span class="yr">1995〜96年</span><strong>「DOM Level 0」</strong>：Netscape 2のJavaScript導入と同時に生まれた最初期のAPI群（<code>document.forms</code>、<code>document.images</code>、<code>location</code>等）。標準仕様は存在せず、後から「Level 0」と呼ばれるようになった。フォーム検証程度が主用途。</li>
+<li><span class="yr">1997年</span>DHTML時代の分裂：IE4は<code>document.all</code>、Netscape 4は<code>document.layers</code>と、<strong>全要素アクセスのAPIが完全に非互換</strong>になり、「ブラウザ判定して2通り書く」のが常態化。この惨状がDOM標準化の直接の動機となった。</li>
+<li><span class="yr">1998年10月</span><strong>W3C DOM Level 1勧告</strong>：全要素をノードの木として統一的に扱う現在の基本モデル（<code>createElement</code>、<code>appendChild</code>等）を確立。</li>
+<li><span class="yr">2000年11月</span><strong>DOM Level 2勧告</strong>：<code>getElementById</code>、そして最大の成果である<strong>イベントモデルの統一</strong>（後述4-5）。Netscape式（キャプチャ）とIE式（バブリング）の折衷として<code>addEventListener</code>を定義。CSSを操作するCSSOMインターフェース（<code>style</code>プロパティ等）もここで整備。</li>
+<li><span class="yr">2004年</span>DOM Level 3勧告（キーボードイベント、XPath等）。IEがLevel 2イベントへの対応を長年放置（対応は2011年のIE9）したため、仕様と現実の乖離が続いた。</li>
+<li><span class="yr">2006〜2010年頃</span>標準の停滞を現場が補った時代：<strong>jQuery</strong>（2006）が「ブラウザ差異の吸収＋簡潔なAPI」で事実上の標準となる。一方でjQueryが実証した需要は標準に還流し、<code>querySelector/querySelectorAll</code>（Selectors API、2008年頃〜）、<code>classList</code>、<code>matches</code>等として取り込まれた。ライブラリが標準を先導する構図の典型例。</li>
+<li><span class="yr">2012年頃〜</span>W3CのLevel制（DOM4まで）を離れ、WHATWGの<strong>DOM Living Standard</strong>へ移行。2019年の覚書（第2章）でHTMLと同様にWHATWG一本化が正式決定。性能問題の大きかったMutation Events（DOM変更の同期イベント）は廃止され、非同期の<strong>MutationObserver</strong>（2012年頃〜）に置き換えられた。</li>
+</ul>
+
+<h3>4-3. 木の構造 ― ノードの種類と関係</h3>
+<p>DOMツリーの節点はすべて<code>Node</code>の派生で、主な種類は以下の通りです。</p>
+<div class="tbl-scroll">
+<table>
+<tr><th>ノード種別</th><th>対応するもの</th><th>備考</th></tr>
+<tr><td><code>Document</code></td><td>文書全体（木の根）</td><td>JSからは<code>document</code>。なお<code>window</code>はDOMではなくブラウザ環境のグローバルオブジェクト（この区別は誤解が多い）</td></tr>
+<tr><td><code>DocumentType</code></td><td><code>&lt;!DOCTYPE html&gt;</code></td><td>標準/互換モードの判定に使われる（第5章）</td></tr>
+<tr><td><code>Element</code></td><td>各タグ（<code>&lt;p&gt;</code>等）</td><td>実体は<code>HTMLParagraphElement</code>等の具象クラス。SVGやMathMLの要素は別名前空間の<code>SVGElement</code>等になる</td></tr>
+<tr><td><code>Text</code></td><td>タグに挟まれた文字</td><td>改行やインデントの空白も独立したTextノードになる点に注意</td></tr>
+<tr><td><code>Comment</code></td><td><code>&lt;!-- --&gt;</code></td><td>―</td></tr>
+<tr><td><code>DocumentFragment</code></td><td>画面に属さない軽量な作業用ツリー</td><td>複数ノードをまとめて組み立ててから一括挿入する定石で使用。<code>&lt;template&gt;</code>の内容もこれ</td></tr>
+<tr><td><code>Attr</code></td><td>属性（<code>class="..."</code>等）</td><td>歴史的経緯でノード扱いだが、現在は木の子には数えない</td></tr>
+</table>
+</div>
+<p>各ノードは <code>parentNode</code> / <code>childNodes</code> / <code>firstChild</code> / <code>nextSibling</code> 等で相互参照され、木を自由に辿れます。要素だけを辿る<code>children</code>/<code>nextElementSibling</code>系（空白Textノードを飛ばせる）が実務では主流です。</p>
+<div class="box warn">
+<div class="ttl">落とし穴：ライブなコレクション</div>
+<p><code>getElementsByTagName</code>等が返す<code>HTMLCollection</code>は<strong>ライブ</strong>（DOMの変更が即座に反映される「生きた窓」）で、ループ中に要素を追加すると無限ループし得ます。<code>querySelectorAll</code>が返す<code>NodeList</code>は<strong>静的</strong>（取得時点のスナップショット）。挙動の違いは歴史的経緯によるもので、仕様上明確に区別されています。</p>
+</div>
+
+<h3>4-4. 主要API群 ― 取得・生成・変更・監視</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>分類</th><th>代表API</th><th>要点</th></tr>
+<tr><td>取得</td><td><code>getElementById</code>、<code>querySelector(All)</code></td><td>後者はCSSセレクタがそのまま使える（2008年頃〜）。jQueryの<code>$()</code>の標準化版に相当</td></tr>
+<tr><td>生成・挿入</td><td><code>createElement</code>、<code>append</code>/<code>prepend</code>/<code>before</code>/<code>after</code>、<code>insertAdjacentHTML</code></td><td>旧来の<code>appendChild</code>/<code>insertBefore</code>より柔軟な新API群が2010年代に追加</td></tr>
+<tr><td>内容変更</td><td><code>textContent</code>、<code>innerHTML</code></td><td><strong><code>innerHTML</code>への未検証文字列代入はXSSの典型経路</strong>。テキストなら<code>textContent</code>を使うのが原則。信頼できないHTMLの無害化用に Sanitizer API の標準化が進行中（2026年時点で作業中の段階と認識。全ブラウザ安定対応かは未確認）</td></tr>
+<tr><td>属性・クラス</td><td><code>setAttribute</code>、<code>dataset</code>（data-*属性）、<code>classList</code></td><td><code>classList.toggle</code>等で「クラス付替え＝状態表現」がJS/CSS連携の基本形に</td></tr>
+<tr><td>監視</td><td><code>MutationObserver</code>（DOM変更）、<code>IntersectionObserver</code>（画面内進入、2017年頃〜）、<code>ResizeObserver</code>（寸法変化、2020年頃〜）</td><td>いずれも非同期のObserverパターン。「スクロールイベントで毎回位置計算」のような高負荷な旧手法を置き換えた</td></tr>
+</table>
+</div>
+
+<h3>4-5. イベントモデル ― キャプチャとバブリングの統一</h3>
+<p>DOMイベントは、発生要素（ターゲット）に直接届くのではなく、次の3段階で木を伝播します。</p>
+<pre><code>document → … → 親要素 → ターゲット要素 → 親要素 → … → document
+[①キャプチャ段階（根→標的）]  [②ターゲット段階]  [③バブリング段階（標的→根）]</code></pre>
+<p>これは1990年代の対立（Netscape＝根から降りるキャプチャ式、IE＝標的から昇るバブリング式）を、DOM Level 2（2000年）が<strong>「両方やる」ことで統一</strong>した結果です。<code>addEventListener(type, fn, useCapture)</code>の第3引数はこの歴史の名残で、既定はバブリング段階での捕捉です。</p>
+<ul>
+<li><strong>イベントデリゲーション</strong>：バブリングを利用し、多数の子要素のイベントを親1箇所で受ける定番パターン。動的に増減する要素の処理やリスナー数削減の基本技法。</li>
+<li><strong>制御メソッド</strong>：<code>preventDefault()</code>（リンク遷移等の既定動作を抑止）と<code>stopPropagation()</code>（伝播を停止）は役割が別物。</li>
+<li><strong>パッシブリスナー</strong>：<code>{passive: true}</code>指定（2016年頃導入）は「preventDefaultしない」約束をブラウザに与え、スクロール処理をリスナー完了待ちなしで開始させる性能改善策。タッチスクロールのカクつき対策として標準化された。</li>
+<li><strong>独自イベント</strong>：<code>CustomEvent</code>と<code>dispatchEvent</code>で自作コンポーネント間の疎結合な通知が可能。</li>
+</ul>
+
+<h3>4-6. DOM操作と性能 ― 仮想DOMという迂回路</h3>
+<p>DOM操作自体は高速ですが、変更が<strong>レイアウト再計算（リフロー）を誘発する</strong>点がボトルネックになります（第6章・第10章）。古典的対策は「<code>DocumentFragment</code>で組み立てて一括挿入」「読み取りと書き込みをまとめる（レイアウトスラッシング回避）」です。</p>
+<p>2013年のReactが持ち込んだ<strong>仮想DOM（Virtual DOM）</strong>は、JSオブジェクトで画面の理想状態を作り、前回との差分だけを実DOMに適用する方式で、「DOMを手で操作しない」宣言的UIを一般化しました。ただし仮想DOMは標準技術ではなくライブラリの実装戦略であり、2020年代にはコンパイル時に更新箇所を特定して仮想DOMを省く方式（Svelte等）や、リアクティブな細粒度更新（Signals。TC39でも提案段階として議論中）など、差分計算のオーバーヘッド自体を避ける潮流も出ています。</p>
+
+<h3>4-7. Shadow DOM ― カプセル化されたもう一つの木</h3>
+<p>Web Components（第2章）の中核として、要素の内部に<strong>外部のCSS・セレクタから隔離された専用のDOMツリー（シャドウツリー）</strong>を持たせる仕組みが<strong>Shadow DOM</strong>です（v1仕様が2018〜2020年頃に全主要ブラウザ対応）。</p>
+<ul>
+<li>ブラウザ自身が古くから内部利用してきた仕組み（<code>&lt;video&gt;</code>の再生ボタン群や<code>&lt;input type="date"&gt;</code>のカレンダーは実はシャドウツリー）を、開発者にも開放したもの。</li>
+<li>スタイルの隔離により「ページ側CSSがコンポーネントを壊す／その逆」を構造的に防ぐ。外部から意図的に触らせる口として<code>::part()</code>や CSSカスタムプロパティ（変数はシャドウ境界を透過する）が用意されている。</li>
+<li>サーバーサイドレンダリングと相性が悪い弱点は、HTMLだけでシャドウツリーを書ける<strong>宣言的Shadow DOM</strong>（<code>&lt;template shadowrootmode&gt;</code>）で解消が図られ、2024年頃に全主要エンジンに揃った（Baseline入りと認識）。</li>
+</ul>
+<p class="src">主要出典：<a class="ext" href="https://dom.spec.whatwg.org/" target="_blank" rel="noopener">DOM Standard（WHATWG）</a> / <a class="ext" href="https://developer.mozilla.org/ja/docs/Web/API/Document_Object_Model" target="_blank" rel="noopener">MDN - DOM入門</a> / <a class="ext" href="https://www.w3.org/DOM/" target="_blank" rel="noopener">W3C DOM（歴代Level仕様のアーカイブ）</a></p>
+</section>
+
+<!-- ============ S4 ============ -->
+<section id="s4">
+<h2>5. <span class="tag css">CSS</span>仕様の歴史と変遷</h2>
+
+<h3>5-1. 誕生 ― 「カスケード」という発明（1994〜1996）</h3>
+<p>初期のHTMLには見た目を制御する手段がほぼなく、装飾はブラウザ任せでした。1994年10月、CERNでバーナーズ＝リーと同室で働いていた<strong>ホーコン・ウィウム・リー（Håkon Wium Lie）</strong>が「Cascading HTML Style Sheets」を提案。当時スタイルシート提案は複数（9件前後とされる）ありましたが、リーの案が勝ち残った決め手が「<strong>カスケード（cascade）</strong>」――ブラウザ既定・ユーザー設定・制作者指定という<strong>複数のスタイル指定源を優先順位付きで合成する</strong>という発想でした。その後Bert Bos（W3C）が合流し共同設計者となり、<strong>1996年12月17日にCSS Level 1がW3C勧告</strong>となりました。</p>
+
+<h3>5-2. バージョン変遷の全体像</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>版</th><th>年</th><th>主な内容</th></tr>
+<tr><td>CSS1</td><td>1996年12月</td><td>フォント、色、余白、簡単なボックスモデル。約50プロパティ</td></tr>
+<tr><td>CSS2</td><td>1998年5月</td><td>位置指定（position）、z-index、メディアタイプ（print等）を追加。仕様の曖昧さ・未実装機能が多く残った</td></tr>
+<tr><td>CSS2.1</td><td>2011年6月（勧告）</td><td>CSS2の誤り修正・実装実態への整合。長らく実務の基準仕様だった</td></tr>
+<tr><td><strong>CSS3（モジュール化）</strong></td><td>2000年頃〜現在</td><td>「CSS3」という単一仕様は存在しない。Selectors、Color、Flexbox、Grid等<strong>数十の独立モジュール</strong>に分割し、各々がLevel 3、4、5…と独立に進化する方式へ転換</td></tr>
+<tr><td>CSS Snapshot</td><td>2007〜（随時）</td><td>W3Cが「現時点で安定しているモジュールの一覧」を年次的に公表する文書。「CSS4」という版も公式には存在しない</td></tr>
+</table>
+</div>
+<div class="box note">
+<div class="ttl">モジュール化の意味</div>
+<p>HTML が「Living Standard 一本」に収斂したのに対し、CSSは「小さな仕様の集合体」という正反対の構造を選びました。理由は、レイアウトのような巨大機能を一枚岩の仕様に入れると、一部の遅れが全体を道連れにするためです（CSS2の教訓）。現在のCSSの進化の速さは、このモジュール化と後述のInterop体制によるところが大きいとされます。</p>
+</div>
+
+<h3>5-3. レイアウト手法の変遷 ― CSS史の本流</h3>
+<p>「ページをどう配置するか」の手法の変遷は、そのままCSSの歴史と重なります。</p>
+<div class="tbl-scroll">
+<table>
+<tr><th>時代</th><th>手法</th><th>実態</th></tr>
+<tr><td>〜2003年頃</td><td><strong>テーブルレイアウト</strong></td><td>本来「表」のための<code>&lt;table&gt;</code>を格子として濫用。構造と装飾が混然一体で、アクセシビリティも劣悪</td></tr>
+<tr><td>2003〜2012年頃</td><td><strong>float レイアウト</strong></td><td>本来「文字の回り込み」のための<code>float</code>で段組みを構成。2003年の「CSS Zen Garden」（同一HTMLにCSSだけで多様なデザインを与えるデモサイト）が「構造と装飾の分離」を実証し、脱テーブルを牽引。ただしfloatはハック的用法であり、clearfix等の技巧が必須だった</td></tr>
+<tr><td>2012〜2017年頃</td><td><strong>Flexbox</strong>（1次元配置）</td><td>初の「レイアウト専用」機構。2009年の初期草案から文法変更を重ね、最終文法が主要ブラウザに揃ったのは2015年前後</td></tr>
+<tr><td>2017年〜</td><td><strong>Grid</strong>（2次元格子）</td><td>Microsoftが提案しIE10に先行実装（2012）。2017年3月、<strong>Firefox・Chrome・Safari・Edgeが数週間の間に一斉に正式対応</strong>という異例の協調リリースを実現。ベンダー間協調時代の象徴とされる</td></tr>
+<tr><td>2023年〜</td><td><strong>Subgrid / Container Queries</strong></td><td>subgrid（親グリッド線の継承）が2023年に全エンジン対応。コンテナクエリ（画面幅でなく<strong>親要素の幅</strong>に応じたスタイル切替）も2023年にBaseline入りし、コンポーネント単位のレスポンシブ設計が可能に</td></tr>
+<tr><td>2025〜2026年</td><td><strong>Masonry（グリッドレーン）</strong></td><td>Pinterest型の煉瓦積みレイアウトを標準化する作業が進行中。2026年時点の検索では「出荷され始めた新機能」として言及されるが、文法（grid統合案 vs 独立display案）の議論経緯があり、全ブラウザ安定対応かは未確認</td></tr>
+</table>
+</div>
+
+<h3>5-4. ブラウザ互換性との闘い（1996〜2010年代）</h3>
+<ul>
+<li><strong>ボックスモデル問題</strong>：旧IE（〜IE5.5）は<code>width</code>を「境界線・余白込み」と解釈し、標準（内容領域のみ）と非互換だった。対策として生まれたのが<strong>DOCTYPEスイッチ</strong>（2000年頃〜）：DOCTYPE宣言の有無で「標準モード」と「後方互換（Quirks）モード」を切り替える仕組みで、現在も全ブラウザに残る。皮肉にも、旧IE式の解釈は後に<code>box-sizing: border-box</code>として標準に取り込まれ、現代では意図的に多用される。</li>
+<li><strong>Acidテスト</strong>：標準準拠度を測る有名なテストページ群（Acid1=1998、Acid2=2005、Acid3=2008）。「Acid2に合格するか」がブラウザの標準準拠を測る社会的圧力として機能した。</li>
+<li><strong>ベンダープレフィックス</strong>：<code>-webkit-</code>等を付けた実験実装の仕組みは、モバイルWebKit独占期（2010年前後）に他エンジンが<code>-webkit-</code>を実装せざるを得ない事態を招き、失敗と総括された。現在は「フラグ付き実験→無印で出荷」方式に移行し、逆に<code>-webkit-user-select</code>の無印化がInterop 2026の課題になっている（検索で確認）。</li>
+</ul>
+
+<h3>5-5. 2015年以降の機能拡張ラッシュ</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>時期（全主要エンジン対応の目安）</th><th>機能</th><th>意義</th></tr>
+<tr><td>2016〜2017</td><td>カスタムプロパティ（<code>--var</code>）</td><td>CSS内変数。テーマ切替やデザイントークンの基盤に</td></tr>
+<tr><td>2017〜2020</td><td><code>position: sticky</code>、<code>aspect-ratio</code>、論理プロパティ</td><td>JS頼みだった定番表現の標準化、縦書き・RTL対応</td></tr>
+<tr><td>2022</td><td>カスケードレイヤー（<code>@layer</code>）</td><td>詳細度競争を設計で制御。大規模開発の秩序化</td></tr>
+<tr><td>2022〜2023</td><td><code>:has()</code>（親・前方セレクタ）</td><td>「◯◯を含む要素」を選択可能に。長年「実装不可能」とされた機能で、セレクタの表現力を一変させた</td></tr>
+<tr><td>2023</td><td>CSSネスティング、<code>color-mix()</code>、OKLCH色空間、<code>@scope</code>（Chrome先行）</td><td>Sass等プリプロセッサの主要機能が標準に吸収され始める。知覚均等な色設計</td></tr>
+<tr><td>2023〜2025</td><td>View Transitions（同一文書→文書間）、<code>@starting-style</code>、スクロール連動アニメーション</td><td>ページ遷移アニメーションをCSS主体で実現。文書間View TransitionsはInterop 2026重点分野</td></tr>
+<tr><td>2024〜2026</td><td>Anchor Positioning、<code>shape()</code>関数、標準スクロールバー制御（<code>scrollbar-width</code>等）</td><td>ツールチップ等の吸着配置の標準化ほか。2026年時点で相互運用作業が進行中（検索で確認）</td></tr>
+<tr><td>2025〜2026（新着）</td><td><code>if()</code>関数、型付き<code>attr()</code>、<code>contrast-color()</code>等</td><td>条件分岐・属性値の型付き参照・コントラスト自動確保など「ロジックを持つCSS」への進化。検索では「2025年末〜2026年に出荷」と報じられるが、Baseline安定（全ブラウザ広範対応）到達は機能ごとに差がある</td></tr>
+</table>
+</div>
+<p class="src">主要出典：<a class="ext" href="https://www.w3.org/Style/CSS20/history.html" target="_blank" rel="noopener">W3C CSS歴史資料</a> / <a class="ext" href="https://blog.logrocket.com/css-in-2026/" target="_blank" rel="noopener">CSS in 2026（LogRocket）</a> / <a class="ext" href="https://web.dev/blog/baseline-digest-may-2026" target="_blank" rel="noopener">Baseline monthly digest 2026年5月（web.dev）</a></p>
+</section>
+
+<!-- ============ S5 ============ -->
+<section id="s5">
+<h2>6. <span class="tag css">CSS</span>動作原理 ― カスケードとレンダリング</h2>
+
+<h3>6-1. CSSOMの構築</h3>
+<p>ブラウザはCSSをパースして <strong>CSSOM（CSS Object Model）</strong> を構築します。HTMLと決定的に違うのは、<strong>CSSは描画をブロックするリソース</strong>だという点です。CSSOMが完成する前に描画すると「スタイル未適用の画面が一瞬見える」（FOUC）ため、ブラウザは<code>&lt;head&gt;</code>内のCSS読込完了まで最初の描画を保留します。CSSファイルの軽量化・遅延読込が表示速度に直結するのはこのためです。</p>
+
+<h3>6-2. カスケード ― 「どの指定が勝つか」の決定手順</h3>
+<p>1つの要素に複数のスタイル指定が競合したとき、勝敗は概ね次の優先順位で決まります（上位ほど強い）。</p>
+<ol>
+<li><strong>出所と重要度</strong>：通常時は「ブラウザ既定 &lt; ユーザー設定 &lt; 制作者指定」の順で制作者が勝つが、<code>!important</code>付きでは逆転し「制作者 &lt; ユーザー &lt; ブラウザ既定」となる（アクセシビリティ上ユーザーの意思を最優先するための設計）。</li>
+<li><strong>カスケードレイヤー（@layer）</strong>：2022年導入。制作者指定の内部に明示的な層順位を作る。</li>
+<li><strong>詳細度（Specificity）</strong>：セレクタを (ID数, クラス・属性・擬似クラス数, 要素名数) の3桁で比較。例：<code>#main .item a</code> は (1,1,1)。インラインstyle属性はさらに上位。</li>
+<li><strong>記述順</strong>：同点なら後に書いた方が勝つ。</li>
+</ol>
+<p>このほか、指定が無い場合の<strong>継承</strong>（色や文字系プロパティは親から継承、余白等はしない）と<strong>初期値</strong>により、全要素の全プロパティに必ず値が定まります（指定値→計算値→使用値の解決過程）。</p>
+
+<h3>6-3. セレクタ照合は「右から左」</h3>
+<p>エンジンはセレクタを右端（キーセレクタ）から照合します。<code>nav ul li a</code> なら、まず全<code>&lt;a&gt;</code>を対象に祖先を遡って検証します。DOM上の全要素×全ルールの照合を現実的な速度にするための実装上の定石で、Bloomフィルタや規則のハッシュ分類等の最適化が併用されます。長年「親を選ぶセレクタ」が実装されなかったのは、この右→左モデルと相性が悪く性能保証が難しかったためで、<code>:has()</code>の実現（2022〜23年）は無効化キャッシュ等の技術進歩の成果です。</p>
+
+<h3>6-4. レンダリングパイプラインにおけるCSSの役割</h3>
+<p>DOMとCSSOMが揃うと、ブラウザは以下の段階を経て画面を描きます（全体像は第10章）。</p>
+<ol>
+<li><strong>スタイル計算（Style）</strong>：全要素に全プロパティの計算値を確定。</li>
+<li><strong>レイアウト（Layout / Reflow）</strong>：各要素の位置と寸法を計算。<code>width</code>や<code>font-size</code>の変更はここからやり直しになる（コストが高い）。</li>
+<li><strong>ペイント（Paint）</strong>：色・影・文字を描画命令に変換。<code>color</code>や<code>background</code>の変更はここから。</li>
+<li><strong>合成（Composite）</strong>：レイヤーをGPUで合成。<code>transform</code>と<code>opacity</code>の変更は<strong>この段階だけで処理できる</strong>ため最も軽く、アニメーションはこの2プロパティで行うのが定石。</li>
+</ol>
+<div class="box note">
+<div class="ttl">性能設計への含意</div>
+<p>「レイアウトを起こすプロパティのアニメーションは避ける」「<code>contain</code>や<code>content-visibility</code>で再計算範囲を限定する」等の実務指針は、すべてこのパイプライン構造から導かれます。</p>
+</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section id="s6">
+<h2>7. <span class="tag js">JavaScript</span>言語の歴史と変遷</h2>
+
+<h3>7-1. 誕生 ― 10日間で作られた言語（1995〜1997）</h3>
+<ul class="timeline">
+<li><span class="yr">1995年5月</span>Netscape社の<strong>ブレンダン・アイク（Brendan Eich）</strong>が、社内要請（「ブラウザで動く簡易スクリプト言語を至急」）を受け、<strong>約10日間</strong>でプロトタイプ「Mocha」を開発。関数型言語Schemeの関数概念、Selfのプロトタイプ継承、Javaの構文見た目を混合した設計。</li>
+<li><span class="yr">1995年12月</span>「LiveScript」を経て「<strong>JavaScript</strong>」と改名して発表。当時人気絶頂だったJavaの名を借りたマーケティング上の命名で、<strong>JavaとJavaScriptに言語的な親子関係はない</strong>。</li>
+<li><span class="yr">1996年</span>MicrosoftがIE3に互換実装「JScript」を搭載。方言分裂を恐れたNetscapeが標準化団体Ecma Internationalに仕様を持ち込む。</li>
+<li><span class="yr">1997年6月</span>標準仕様 <strong>ECMA-262 第1版（ECMAScript）</strong>制定。以後「ECMAScript＝言語仕様の名前」「JavaScript＝その実装の通称」という関係が確立。策定は技術委員会<strong>TC39</strong>が担う。</li>
+</ul>
+
+<h3>7-2. 停滞と挫折 ― ES3からES5まで（1999〜2009）</h3>
+<ul class="timeline">
+<li><span class="yr">1999年12月</span><strong>ES3</strong>：正規表現、try/catch等を追加。以後10年間、言語仕様は事実上凍結される。</li>
+<li><span class="yr">2000年代前半</span>第一次ブラウザ戦争終結後の停滞期。一方で現場では<strong>DHTML</strong>→<strong>Ajax</strong>（2005年命名。XMLHttpRequestによる非同期通信。Google MapsとGmailが威力を実証）が発展し、言語仕様と実務の乖離が拡大。ブラウザ間差異を吸収する<strong>jQuery</strong>（2006年）が事実上の標準ライブラリ化。</li>
+<li><span class="yr">2008年8月</span>クラス・型注釈等を盛り込んだ野心的な<strong>ES4が廃案</strong>（Microsoft・Yahoo!等が複雑化に反対、Adobe ActionScript 3のみが採用して孤立）。オスロ会合で「漸進路線（Harmony）」への転換が合意される。HTML同様「後方互換を壊す大改訂は失敗する」という教訓を残した。</li>
+<li><span class="yr">2009年12月</span><strong>ES5</strong>：strict mode、JSON標準対応、配列メソッド（map/filter等）。現実的な小改訂として成功。</li>
+</ul>
+
+<h3>7-3. 大転換 ― ES2015と年次リリース体制（2015〜）</h3>
+<p>2015年6月公開の<strong>ES6（正式名ES2015）</strong>は言語史上最大の改訂で、現代JSの文法基盤はほぼここで確立しました：<code>class</code>、モジュール（import/export）、<code>let</code>/<code>const</code>、アロー関数、Promise、ジェネレータ、分割代入、テンプレートリテラル、Map/Set、Symbol、Proxy等。</p>
+<p>同時にTC39は<strong>年次リリース体制</strong>へ移行しました。機能ごとにStage 0（アイデア）→Stage 4（完成）の段階を進め、毎年6月時点でStage 4に達した機能だけを「ES20XX」として束ねる方式です。「大改訂を溜め込んで失敗する」ES4型の構造問題を制度的に解消したものと評価されています。</p>
+<div class="tbl-scroll">
+<table>
+<tr><th>版</th><th>主な追加機能</th></tr>
+<tr><td>ES2016</td><td>べき乗演算子 <code>**</code>、<code>Array.includes</code></td></tr>
+<tr><td>ES2017</td><td><strong><code>async</code>/<code>await</code></strong>（非同期処理の決定版）、共有メモリ</td></tr>
+<tr><td>ES2018</td><td>非同期イテレーション、オブジェクトのrest/spread</td></tr>
+<tr><td>ES2019</td><td><code>flat</code>/<code>flatMap</code>、<code>Object.fromEntries</code></td></tr>
+<tr><td>ES2020</td><td><strong>オプショナルチェイニング <code>?.</code></strong>、Null合体 <code>??</code>、BigInt、動的<code>import()</code>、<code>Promise.allSettled</code></td></tr>
+<tr><td>ES2021</td><td>論理代入演算子、<code>String.replaceAll</code>、<code>Promise.any</code>、WeakRef</td></tr>
+<tr><td>ES2022</td><td>クラスフィールド、<strong>トップレベル<code>await</code></strong>、<code>.at()</code>、<code>Object.hasOwn</code>、Error cause</td></tr>
+<tr><td>ES2023</td><td><code>findLast</code>、非破壊配列メソッド（<code>toSorted</code>/<code>toReversed</code>/<code>with</code>）</td></tr>
+<tr><td>ES2024</td><td><code>Object.groupBy</code>、<code>Promise.withResolvers</code>、正規表現<code>v</code>フラグ、リサイズ可能ArrayBuffer</td></tr>
+<tr><td>ES2025</td><td>イテレータヘルパー（配列化せずmap/filter）、Setの集合演算、<code>Promise.try</code>、<code>RegExp.escape</code>、Float16Array、import属性（JSONモジュール）</td></tr>
+<tr><td><strong>ES2026</strong></td><td><strong>Temporal API</strong>（Dateを置き換える近代的日時API。タイムゾーン・暦対応・イミュータブル）、<strong><code>using</code>/<code>await using</code></strong>（リソースの確定的解放）、<code>Math.sumPrecise</code>、<code>Error.isError</code>、Uint8ArrayのBase64/Hex相互変換（2026年の検索で確認。ES2025/2026の機能割当は情報源により記載差があるため、上表の帰属は複数出典の突合による）</td></tr>
+</table>
+</div>
+
+<h3>7-4. 実行環境の拡大 ― ブラウザの外へ</h3>
+<ul class="timeline">
+<li><span class="yr">2008〜2009年</span>Chrome搭載の高速エンジン<strong>V8</strong>が登場し、これを流用した<strong>Node.js</strong>（2009年、Ryan Dahl）がサーバーサイドJSを実用化。パッケージ管理npm（2010年）とともに世界最大級のソフトウェアエコシステムを形成。</li>
+<li><span class="yr">2012年</span>Microsoftが型付き上位互換言語<strong>TypeScript</strong>を公開。2020年代には大規模開発の事実上の標準に。</li>
+<li><span class="yr">2013〜2016年</span>SPAフレームワーク時代：React（2013、仮想DOM）、Vue（2014）、Angular（2010/2016）。ビルドツール（webpack等）とトランスパイラ（Babel）による「変換前提」の開発様式が定着。</li>
+<li><span class="yr">2017年</span><strong>WebAssembly（Wasm）</strong>が主要4ブラウザで初期版対応。C++/Rust等をブラウザでほぼネイティブ速度で実行する第4の標準技術（JSを置き換えるのではなく補完する設計）。2019年にW3C勧告。以後もGC対応（Wasm GC、2023年頃〜）などの拡張が続く。</li>
+<li><span class="yr">2018〜2022年</span>代替ランタイムDeno（2018公開）・Bun（2022）が登場。ランタイム間の互換性確保を目的にWinterCG（2022年〜）が発足。</li>
+</ul>
+<p class="src">主要出典：<a class="ext" href="https://tc39.es/" target="_blank" rel="noopener">TC39公式</a> / <a class="ext" href="https://socket.dev/blog/tc39-advances-temporal-to-stage-4" target="_blank" rel="noopener">Temporal Stage 4到達（Socket）</a> / <a class="ext" href="https://thenewstack.io/es2026-solves-javascript-headaches-with-dates-math-and-modules/" target="_blank" rel="noopener">ES2026解説（The New Stack）</a></p>
+</section>
+
+<!-- ============ S7 ============ -->
+<section id="s7">
+<h2>8. <span class="tag js">JavaScript</span>動作原理 ― エンジンとイベントループ</h2>
+
+<h3>8-1. 二層構造：言語仕様とWeb API</h3>
+<p>ブラウザ上のJavaScriptは、実際には2つの世界の組み合わせです。</p>
+<ul>
+<li><strong>ECMAScript（言語コア）</strong>：文法、型、Promise、配列等。JSエンジン（V8等）が実装。</li>
+<li><strong>Web API（実行環境の機能）</strong>：DOM操作、<code>fetch</code>、<code>setTimeout</code>、イベント等。これらは言語仕様には含まれず、ブラウザ本体がWHATWG/W3C仕様に基づいて提供し、JSから呼び出せる形で公開している。Node.jsで<code>document</code>が使えないのは、言語は同じでも実行環境のAPIが違うため。</li>
+</ul>
+
+<h3>8-2. JSエンジンの内部 ― インタープリタとJITの多段構成</h3>
+<p>主要エンジンはV8（Chrome/Edge/Node.js）、JavaScriptCore（Safari）、SpiderMonkey（Firefox）の3系統です。いずれも「まず速く起動し、熱いコードだけ深く最適化する」多段階実行（tiering）を採用しています。V8を例にすると：</p>
+<ol>
+<li><strong>パース→AST→バイトコード</strong>：ソースを抽象構文木に変換し、インタープリタ<strong>Ignition</strong>用のバイトコードへコンパイルして即実行開始。</li>
+<li><strong>ベースラインJIT（Sparkplug、2021〜）→中間JIT（Maglev、2023〜）</strong>：実行回数が増えた関数を段階的に機械語化。</li>
+<li><strong>最適化JIT（TurboFan）</strong>：頻繁に実行される「ホットな」関数を、実行時に観測した型情報を前提に高度に最適化した機械語へコンパイル。</li>
+</ol>
+<p>鍵となる技術が2つあります。</p>
+<ul>
+<li><strong>隠れクラス（hidden class / shape）とインラインキャッシュ</strong>：JSのオブジェクトは動的だが、実際には同じ形（プロパティ構成）のオブジェクトが繰り返し使われる。エンジンは形ごとに内部クラスを生成し、プロパティアクセスを固定オフセット参照に変換して高速化する。「同じ形のオブジェクトを使い続けるコードは速い」という性能指針の根拠。</li>
+<li><strong>投機的最適化と脱最適化（deopt）</strong>：「この引数はずっと整数のはず」という仮定でコンパイルし、仮定が破れたら（文字列が来たら）最適化コードを破棄してインタープリタに戻る。動的言語をここまで高速化できたのはこの投機方式の成果で、2008年のV8登場が業界全体の高速化競争（とNode.js誕生）の引き金になった。</li>
+</ul>
+<p>メモリ管理は世代別ガベージコレクション（若い世代を頻繁に、古い世代をまれに回収）が標準で、V8のOrinocoのように並行・並列・インクリメンタル化によりGC停止時間を数ミリ秒級に抑えています。</p>
+
+<h3>8-3. イベントループ ― シングルスレッドで並行処理する仕組み</h3>
+<p>JavaScriptの実行モデルは<strong>1スレッド＋イベントループ</strong>です（HTML Living Standardが定義）。</p>
+<pre><code>┌─ コールスタック（今実行中の処理。1つだけ）
+│
+├─ タスクキュー（マクロタスク）: setTimeout、クリックイベント、I/O完了 …
+├─ マイクロタスクキュー: Promiseの.then / await の続き、queueMicrotask …
+│
+└─ ループ: ①タスクを1つ実行 → ②マイクロタスクを空になるまで全部実行
+          → ③必要ならレンダリング（rAF→スタイル→レイアウト→描画）→ ①へ</code></pre>
+<ul>
+<li><strong>マイクロタスク優先</strong>：Promiseの継続は、次のタスク（setTimeout等）より必ず先に実行される。<code>setTimeout(fn, 0)</code>とPromiseの実行順の違いはここから生じる。</li>
+<li><strong>長い同期処理は画面を凍らせる</strong>：レンダリングはループの合間にしか走らないため、1つのタスクが長時間スタックを占有するとスクロールもクリックも効かなくなる。重い計算を<strong>Web Worker</strong>（別スレッド。DOMには触れない）へ逃がす設計はこのモデルの帰結。</li>
+<li><strong>requestAnimationFrame</strong>：描画直前に必ず1回呼ばれるコールバックで、アニメーション処理の標準的な置き場所。</li>
+</ul>
+<div class="box note">
+<div class="ttl">補足：Spectre事件と共有メモリ</div>
+<p>スレッド間共有メモリ（SharedArrayBuffer）は2018年のCPU脆弱性Spectre公表時に全ブラウザで一時無効化され、サイト分離とCOOP/COEPヘッダー（明示的なオプトイン）を条件に2020年頃から再有効化されました。ハードウェア脆弱性がWeb仕様を変えた事例です。</p>
+</div>
+</section>
+
+<!-- ============ S8 ============ -->
+<section id="s8">
+<h2>9. <span class="tag br">Webブラウザ</span>歴史 ― ブラウザ戦争とエンジンの系譜</h2>
+
+<h3>9-1. 黎明期（1990〜1994）</h3>
+<ul class="timeline">
+<li><span class="yr">1990年</span>WorldWideWeb（Nexus）誕生（第1章参照）。NeXT機でしか動かなかった。</li>
+<li><span class="yr">1992年</span>各地の学生らがViolaWWW、Erwise等を開発。テキスト端末用のLynxもこの頃から。</li>
+<li><span class="yr">1993年</span>イリノイ大NCSAの<strong>Mosaic</strong>（マーク・アンドリーセンら）が公開。<strong>本文中に画像をインライン表示</strong>した初の普及ブラウザで、Windows/Mac/Unixに展開されWebを一般に開放した。</li>
+<li><span class="yr">1994年12月</span>アンドリーセンらが設立したNetscape社が<strong>Netscape Navigator 1.0</strong>を発売。以後2年で市場の8〜9割を掌握し、JavaScript・Cookie・SSL等を次々に導入した。</li>
+</ul>
+
+<h3>9-2. 第一次ブラウザ戦争（1995〜2001）：Netscape 対 IE</h3>
+<ul class="timeline">
+<li><span class="yr">1995年8月</span>Microsoftが<strong>Internet Explorer 1.0</strong>を発売（Spyglass社版Mosaicのライセンス改変）。以後、両社は独自タグ（<code>&lt;blink&gt;</code>、<code>&lt;marquee&gt;</code>等）を乱発する機能競争に突入し、「Netscape専用」「IE専用」ページが乱立。標準無視の互換性地獄が後のWeb標準運動を生む。</li>
+<li><span class="yr">1997〜1998年</span>IE4をWindowsに同梱する抱き合わせ戦略が決定打となり形勢逆転。この行為は米司法省の反トラスト法訴訟（1998年提訴）の主要争点となった。</li>
+<li><span class="yr">1998年</span>敗色濃厚のNetscapeがソースコードを公開し<strong>Mozillaプロジェクト</strong>発足。これが後のFirefoxとGeckoエンジンの母体となる。会社自体はAOLに買収された。</li>
+<li><span class="yr">2001年</span><strong>IE6</strong>リリース。シェアは最盛期9割超（情報源により90〜96%と幅がある）に達し、戦争は終結。</li>
+</ul>
+<div class="box warn">
+<div class="ttl">独占の代償 ― 停滞の5年間</div>
+<p>競争消滅後、MicrosoftはIEの機能開発をほぼ停止し（IE6→IE7の間隔は約5年）、ブラウザ専任チームも縮小しました。Web技術の進化が2000年代前半に停滞した最大の要因とされ、同時期のセキュリティ問題（ActiveX悪用等)も深刻でした。この停滞への反発が、Firefox・WHATWG・そして後のChromeを生む土壌になります。</p>
+</div>
+
+<h3>9-3. 第二次ブラウザ戦争（2004〜2015頃）：多極化とChromeの制覇</h3>
+<ul class="timeline">
+<li><span class="yr">2003年1月</span>Appleが<strong>Safari</strong>を発表。エンジンはKDEのKHTML/KJSを分岐（フォーク）した<strong>WebKit</strong>（2005年オープンソース化）。</li>
+<li><span class="yr">2004年11月</span><strong>Firefox 1.0</strong>公開。タブブラウズ・ポップアップ遮断・拡張機能を武器にIEからシェアを奪い、最盛期（2009〜2010年頃）には約3割（情報源により25〜32%）に到達。</li>
+<li><span class="yr">2008年9月</span>Googleが<strong>Chrome</strong>を公開。技術的特徴は (1)高速JITエンジンV8、(2)タブごとの<strong>マルチプロセス分離</strong>（1タブのクラッシュが全体を道連れにしない）、(3)サンドボックス、(4)自動更新と6週間（2021年からは4週間）の高速リリースサイクル。</li>
+<li><span class="yr">2007年〜</span>iPhone（2007）とAndroid（2008）によりモバイルWebが急拡大。モバイル既定ブラウザを持つApple・Googleが構造的優位を確立。</li>
+<li><span class="yr">2012年頃</span>ChromeがIEを抜き世界シェア1位に（StatCounter計測）。</li>
+<li><span class="yr">2013年4月</span>GoogleがWebKitから<strong>Blink</strong>エンジンを分岐。同年OperaがPrestoエンジンを放棄しChromium系へ転換。</li>
+<li><span class="yr">2015〜2020年</span>MicrosoftがIEを見限り新ブラウザEdgeを投入（2015、独自EdgeHTML）するも失速し、<strong>2020年にChromium（Blink）ベースへ全面転換</strong>。IE11は2022年6月15日にサポート終了。</li>
+</ul>
+
+<h3>9-4. 現在の勢力図（2026年時点・検索による確認）</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>エンジン</th><th>主な搭載ブラウザ</th><th>2026年時点の概況</th></tr>
+<tr><td><strong>Blink（Chromium系）</strong></td><td>Chrome、Edge、Opera、Brave、Vivaldi、Samsung Internet</td><td>セッションベースで約78%とする調査あり。Chrome単体ではブラウザシェア約68%とする調査あり</td></tr>
+<tr><td><strong>WebKit</strong></td><td>Safari（Mac/iPhone/iPad）</td><td>約19%とする調査あり。iOSでは長らく全ブラウザにWebKit使用が義務付けられてきた（後述のDMAでEU圏のみ制度変更）</td></tr>
+<tr><td><strong>Gecko</strong></td><td>Firefox系</td><td>約2.6〜3%とする調査あり。Chromium系以外で唯一の独立系大手エンジン</td></tr>
+</table>
+</div>
+<p>関連する近年の動き（いずれも検索で確認）：</p>
+<ul>
+<li><strong>エンジン寡占への対抗</strong>：ゼロから新エンジンを書く非営利ブラウザ<strong>Ladybird</strong>が2026年にLinux/macOS向けアルファ版を予定（Web Platform Tests合格率は約79%で大手の95〜97%には未達、2028年安定版目標）。Mozilla発の実験エンジン<strong>Servo</strong>もLinux Foundation Europe傘下で開発が再開。</li>
+<li><strong>規制の介入</strong>：EUデジタル市場法（DMA、2024年適用）により、AppleはEU圏でiOSへの他社エンジン搭載を許可する制度変更を実施。米国でもGoogle検索の反トラスト訴訟でChrome売却が一時争点化した（2024〜25年。売却命令には至らず是正措置に留まったと報じられる）。</li>
+<li><strong>Cookie政策の転換</strong>：Googleは2020年に表明したサードパーティCookie廃止計画を<strong>2025年4月に正式撤回</strong>し、Chromeでは既定で維持継続。代替技術群Privacy Sandboxは役割を再定義する方針。</li>
+<li><strong>AIブラウザの登場</strong>：2025〜26年にAIエージェント統合型ブラウザ（各社）が相次ぎ登場し、市場統計でも新カテゴリとして扱われ始めている。勢力図を変えるかは現時点では未知数。</li>
+</ul>
+<p class="src">主要出典：<a class="ext" href="https://www.webfuse.com/browser-landscape" target="_blank" rel="noopener">The 2026 Browser Landscape（Webfuse）</a> / <a class="ext" href="https://technologychecker.io/blog/chrome-market-share" target="_blank" rel="noopener">Chrome Market Share 2026（TechnologyChecker）</a> / <a class="ext" href="https://ladybird.org/" target="_blank" rel="noopener">Ladybird公式</a> / <a class="ext" href="https://privacysandbox.google.com/blog/privacy-sandbox-next-steps" target="_blank" rel="noopener">Privacy Sandbox次のステップ（Google公式）</a></p>
+</section>
+
+<!-- ============ S9 ============ -->
+<section id="s9">
+<h2>10. <span class="tag br">Webブラウザ</span>動作原理 ― アーキテクチャと表示までの全工程</h2>
+
+<h3>10-1. プロセスアーキテクチャ ― 分離による安定と安全</h3>
+<p>現代の主要ブラウザは多数のプロセスに分かれた構造を取ります（Chromeが2008年に普及させ、FirefoxもElectrolysis/Fission計画で追随）。</p>
+<div class="tbl-scroll">
+<table>
+<tr><th>プロセス</th><th>役割</th></tr>
+<tr><td>ブラウザプロセス</td><td>UI（アドレスバー、タブ枠）、プロセス統括、権限管理</td></tr>
+<tr><td>レンダラープロセス</td><td>ページの解釈・実行・描画（本章の主役）。<strong>サンドボックス</strong>内で動き、ファイルやOSに直接触れない</td></tr>
+<tr><td>ネットワークプロセス</td><td>通信全般（DNS、TLS、HTTP、キャッシュ）</td></tr>
+<tr><td>GPUプロセス</td><td>描画の最終合成とGPU操作</td></tr>
+<tr><td>ユーティリティ／拡張プロセス</td><td>音声、印刷、拡張機能等の分離実行</td></tr>
+</table>
+</div>
+<p>2018年のSpectre脆弱性以降は<strong>サイト分離（Site Isolation）</strong>が標準化され、「タブごと」ではなく「サイトごと」にレンダラープロセスを分ける方式になりました。悪意あるページが同一プロセス内の他サイトのメモリを覗く攻撃を構造的に防ぐためです。</p>
+
+<h3>10-2. URL入力からピクセルまでの全工程</h3>
+<ol>
+<li><strong>URL解釈</strong>：入力が検索語かURLかを判定し、URLを正規化（仕様はWHATWG URL Standard）。</li>
+<li><strong>接続準備</strong>：HSTS登録済みならHTTPSへ強制。DNS解決（OSキャッシュ→リゾルバ。近年はDNS over HTTPSも）。</li>
+<li><strong>接続確立</strong>：TCPハンドシェイク＋TLSハンドシェイク（HTTP/1.1・2の場合）。HTTP/3ではUDP上のQUICを使い、トランスポートと暗号化のハンドシェイクを統合して往復回数を削減。</li>
+<li><strong>リクエスト／レスポンス</strong>：キャッシュ検証（ETag / Last-Modified、Cache-Control）を含むHTTP通信。</li>
+<li><strong>パース</strong>：HTML→DOM（第3章・第4章）、CSS→CSSOM（第6章）、JS実行（第8章）を並行的に進める。</li>
+<li><strong>レンダリング</strong>：スタイル計算→レイアウト→ペイント→ラスタライズ→合成（GPU）→画面表示。以後、画面書き換えは理想的には毎秒60回（1フレーム約16.7ms）のサイクルで回る。</li>
+</ol>
+
+<h3>10-3. 通信プロトコルの変遷</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>版</th><th>年</th><th>特徴</th></tr>
+<tr><td>HTTP/0.9</td><td>1991</td><td>GETのみ・ヘッダーなし。HTML1枚を取るだけの原始的仕様</td></tr>
+<tr><td>HTTP/1.0</td><td>1996（RFC 1945）</td><td>ヘッダー、ステータスコード、POST等を整備</td></tr>
+<tr><td>HTTP/1.1</td><td>1997/1999（RFC 2068/2616）</td><td>接続の使い回し（Keep-Alive）、Host ヘッダー（1つのIPで複数サイト＝バーチャルホスト）。約15年間の標準</td></tr>
+<tr><td>HTTP/2</td><td>2015（RFC 7540）</td><td>Google SPDY（2009）を基に標準化。1本のTCP接続で多重化、ヘッダー圧縮、バイナリ化</td></tr>
+<tr><td>HTTP/3</td><td>2022（RFC 9114）</td><td>TCPを捨てUDP上の<strong>QUIC</strong>（RFC 9000、2021）へ。パケットロス時の全ストリーム停止（HoLブロッキング）を解消、接続確立も高速化。普及率は2026年時点で計測方法により21〜39%と幅がある（検索で確認。上位1000サイトでは5割超とする調査あり）</td></tr>
+</table>
+</div>
+<p>暗号化は SSL2/3（1995/96、Netscape開発）→TLS 1.0（1999）→TLS 1.2（2008）→TLS 1.3（2018、往復削減と旧式暗号の廃止）と進み、Let's Encrypt（2015〜）による証明書無償化を経て、現在はページロードの9割超がHTTPSです。</p>
+
+<h3>10-4. セキュリティモデル</h3>
+<ul>
+<li><strong>同一オリジンポリシー（SOP）</strong>：Webセキュリティの根幹。スキーム＋ホスト＋ポートが一致する「オリジン」を単位に、他オリジンの文書・データへのスクリプトアクセスを遮断する。Netscape 2（1995）でJavaScript導入と同時に生まれた最古の防御機構。</li>
+<li><strong>CORS</strong>：SOPを安全に緩和し、サーバーがヘッダーで「このオリジンからの読み取りは許可」と宣言する仕組み（2000年代末に設計され、現在はFetch Standardの一部）。</li>
+<li><strong>CSP（Content Security Policy）</strong>：読み込み可能なスクリプト等の出所をサイト側が制限し、XSS（クロスサイトスクリプティング）被害を抑える（2012年〜）。</li>
+<li><strong>Cookie属性の強化</strong>：<code>Secure</code>/<code>HttpOnly</code>に加え、CSRF対策の<code>SameSite</code>が2020年から既定Lax化。</li>
+<li><strong>多層防御</strong>：サンドボックス＋サイト分離＋自動更新。「ブラウザは攻撃されうる前提で、破られても被害を閉じ込める」設計思想。</li>
+</ul>
+
+<h3>10-5. ストレージとオフライン機能の変遷</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>技術</th><th>登場</th><th>概要</th></tr>
+<tr><td>Cookie</td><td>1994（Netscape）</td><td>サーバーとの状態維持（ログイン等）。約4KB・毎リクエスト送信</td></tr>
+<tr><td>Web Storage（local/sessionStorage)</td><td>2009年頃〜</td><td>キー値保存（約5MB）。同期APIで簡便</td></tr>
+<tr><td>IndexedDB</td><td>2010年代前半〜</td><td>ブラウザ内の非同期データベース。大容量構造化データ向け</td></tr>
+<tr><td>Service Worker ＋ Cache API</td><td>2014仕様〜2018頃全対応</td><td>ページとは独立に動くプロキシ的スクリプト。オフライン動作・プッシュ通知を実現し、<strong>PWA</strong>（2015年提唱）の基盤に。失敗したApplication Cache（HTML5初期）の再設計版</td></tr>
+</table>
+</div>
+
+<h3>10-6. 表示更新の性能モデル（実務で頻用する知識）</h3>
+<ul>
+<li><strong>リフロー（再レイアウト）とリペイントの区別</strong>：寸法・位置に関わる変更はレイアウトから、色などはペイントから、<code>transform</code>/<code>opacity</code>は合成のみで処理される（第6章）。</li>
+<li><strong>レイアウトスラッシング</strong>：JSで「書き込み→読み取り（offsetHeight等）」を交互に繰り返すと、読み取りのたびに強制同期レイアウトが走り激重になる。読み書きをまとめるのが定石。</li>
+<li><strong>指標の標準化</strong>：表示性能はCore Web Vitals（LCP=最大要素表示、INP=操作応答、CLS=レイアウト安定性）として指標化され、検索順位要因にも組み込まれている（2021年〜、INPは2024年にFIDを置換）。</li>
+</ul>
+</section>
+
+<!-- ============ S10 ============ -->
+<section id="s10">
+<h2>11. 標準化体制 ― 誰がどうやってWebの仕様を決めているか</h2>
+
+<h3>11-1. 4つの主要団体の分担（2026年時点）</h3>
+<div class="tbl-scroll">
+<table>
+<tr><th>団体</th><th>設立</th><th>担当領域</th><th>方式</th></tr>
+<tr><td><strong>WHATWG</strong></td><td>2004</td><td>HTML、DOM、Fetch、URL、Streams等の中核仕様</td><td>Living Standard（版なし継続更新）。運営はApple・Google・Microsoft・Mozillaの4社によるSteering Group（2017年の知財協定以降）</td></tr>
+<tr><td><strong>W3C</strong></td><td>1994</td><td>CSS、アクセシビリティ（WAI/WCAG）、WebAssembly、多数のWeb API</td><td>会員制コンソーシアム。草案→勧告候補→勧告の段階制。2023年に法人格を公益非営利法人へ移行</td></tr>
+<tr><td><strong>Ecma TC39</strong></td><td>1996（委員会）</td><td>ECMAScript（JS言語コア）</td><td>Stage 0〜4の段階制＋年次版。全会一致原則</td></tr>
+<tr><td><strong>IETF</strong></td><td>1986</td><td>HTTP、TLS、QUIC等の通信プロトコル</td><td>RFCによる標準化。「大まかな合意と動くコード」文化</td></tr>
+</table>
+</div>
+
+<h3>11-2. 「先に標準、後に実装」から「実装と標準の共進化」へ</h3>
+<p>歴史を通じた最大の変化は標準化の進め方そのものです。</p>
+<ul>
+<li><strong>1990年代</strong>：ベンダーが独自実装を乱発し、標準が後追い（第一次ブラウザ戦争）。</li>
+<li><strong>2000年代前半</strong>：W3Cが理想仕様を先行させ、実装がついてこない（XHTML 2.0、ES4の失敗）。</li>
+<li><strong>現在</strong>：「2つ以上の独立実装」「Web開発者の需要調査」「自動テストによる検証」を伴って仕様を進める方式が定着。具体的な仕組みが以下の3点セット：
+  <ol>
+  <li><strong>WPT（web-platform-tests）</strong>：全ブラウザ共通の巨大な自動テスト群。仕様準拠を目視でなくテスト合格率で測る。</li>
+  <li><strong>Interopプロジェクト</strong>（2021年〜毎年）：Apple・Google・Microsoft・Mozilla・Igalia等が「今年そろって直す重点分野」を合意し、WPT合格率を公開ダッシュボードで競う枠組み。<strong>Interop 2026では20の重点分野（文書間View Transitions、CSS scroll snap、<code>shape()</code>、<code>:open</code>擬似クラス、WebRTC継続等）と4つの調査分野</strong>が設定されている（検索で確認）。</li>
+  <li><strong>Baseline</strong>（2023年〜）：開発者向けの互換性表示。主要全ブラウザで動く機能を「Newly available（新規利用可能）」、その状態が30か月経過したものを「Widely available（広く利用可能）」と表示し、「この機能はもう使えるか」の判断を単純化する取り組み。MDNやcaniuse.com等と並ぶ実務指標になっている。</li>
+  </ol>
+</li>
+</ul>
+<div class="box key">
+<div class="ttl">歴史から抽出できる標準化の教訓（本報告書としての整理）</div>
+<ul>
+<li>後方互換性を壊す仕様改訂は成立しない（XHTML 2.0、ES4の廃案）。</li>
+<li>仕様の実効性は実装が決める（WHATWG設立の経緯）。ただし実装側の独走も互換性地獄を生む（独自タグ時代、ベンダープレフィックス）。</li>
+<li>エラー処理まで含めた完全定義とテスト（WPT）が相互運用性の実体を作る（HTML5パーサーの成功）。</li>
+<li>競争の消滅は停滞を生む（IE6時代）。現在のBlink寡占に対する懸念（Ladybird等の独立エンジン運動や規制介入）も同じ文脈で語られている。</li>
+</ul>
+</div>
+<p class="src">主要出典：<a class="ext" href="https://github.com/web-platform-tests/interop/blob/main/2026/README.md" target="_blank" rel="noopener">Interop 2026 README（web-platform-tests公式）</a> / <a class="ext" href="https://web.dev/blog/interop-2026" target="_blank" rel="noopener">Interop 2026（web.dev）</a> / <a class="ext" href="https://webkit.org/blog/17818/announcing-interop-2026/" target="_blank" rel="noopener">Announcing Interop 2026（WebKit）</a></p>
+</section>
+
+<!-- ============ S11 ============ -->
+<section id="s11">
+<h2>12. 総合年表（1945〜2026）</h2>
+<div class="tbl-scroll">
+<table>
+<tr><th>年</th><th>HTML/CSS/JS</th><th>ブラウザ・プロトコル・体制</th></tr>
+<tr><td>1945/1965</td><td>―</td><td>Memex構想／「ハイパーテキスト」命名</td></tr>
+<tr><td>1989–91</td><td>HTML誕生（約20要素）</td><td>WWW提案、WorldWideWebブラウザ、HTTP/0.9、一般公開</td></tr>
+<tr><td>1993</td><td>―</td><td>CERNが技術を無償公開／Mosaic公開</td></tr>
+<tr><td>1994</td><td>CSS提案（H. W. Lie）</td><td>Netscape Navigator発売、W3C設立、Cookie発明</td></tr>
+<tr><td>1995</td><td>HTML 2.0（RFC 1866）／JavaScript誕生（10日間開発）</td><td>IE 1.0、第一次ブラウザ戦争開始、SSL</td></tr>
+<tr><td>1996</td><td>CSS1勧告／JScript登場</td><td>IE3（CSS初期対応）、HTTP/1.0、Opera公開</td></tr>
+<tr><td>1997</td><td>HTML 3.2・4.0／ECMAScript第1版</td><td>IE4（Windows同梱で攻勢）</td></tr>
+<tr><td>1998–99</td><td>CSS2／ES3／HTML 4.01／<strong>DOM Level 1勧告（1998）</strong></td><td>Mozillaオープンソース化、米反トラスト訴訟、HTTP/1.1、TLS 1.0</td></tr>
+<tr><td>2000–01</td><td>XHTML 1.0/1.1／DOM Level 2（イベントモデル統一）</td><td>IE6リリース、シェア9割超で戦争終結→停滞期へ</td></tr>
+<tr><td>2003–04</td><td>CSS Zen Garden（脱テーブル）</td><td>Safari公開（WebKit）／Firefox 1.0／<strong>WHATWG設立</strong></td></tr>
+<tr><td>2005–06</td><td>Ajax命名、jQuery公開</td><td>Google Maps/GmailがAjax実証</td></tr>
+<tr><td>2008</td><td>HTML5初公開草案／ES4廃案</td><td><strong>Chrome公開（V8・マルチプロセス）</strong></td></tr>
+<tr><td>2009</td><td>ES5／XHTML 2.0打ち切り</td><td>Node.js公開、SPDY開発開始</td></tr>
+<tr><td>2010–12</td><td>レスポンシブWebデザイン提唱（2010）／TypeScript（2012）</td><td>iPhone/Android普及でモバイル時代へ。ChromeがIEを抜き首位（2012頃）</td></tr>
+<tr><td>2013–14</td><td>React公開／<strong>HTML5勧告（2014）</strong></td><td><strong>Blink分岐（2013）</strong>、Presto放棄</td></tr>
+<tr><td>2015</td><td><strong>ES2015（史上最大改訂）</strong>、年次リリース制へ</td><td>HTTP/2標準化、Edge（EdgeHTML）、Let's Encrypt</td></tr>
+<tr><td>2016–17</td><td>CSS Grid一斉対応（2017）、async/await</td><td>WebAssembly初期対応（2017）</td></tr>
+<tr><td>2018–19</td><td>―</td><td>Spectre→サイト分離、TLS 1.3／<strong>WHATWG-W3C覚書（2019）</strong></td></tr>
+<tr><td>2020–21</td><td>―</td><td>Chromium版Edge、Flash終焉（2020）／HTML仕様のWHATWG一本化確定、QUIC標準化、Interop開始（2021）</td></tr>
+<tr><td>2022–23</td><td>:has()・コンテナクエリ・ネスティング等CSS大幅進化／ES2022-23</td><td>IE11終了（2022)、HTTP/3標準化、Baseline開始（2023）</td></tr>
+<tr><td>2024–25</td><td>Popover API Baseline入り／ES2024-25</td><td>EUのDMA適用（iOS他エンジン解禁）／Google、Cookie廃止撤回（2025）</td></tr>
+<tr><td>2026</td><td><strong>ES2026（Temporal等）</strong>／CSS if()・型付きattr()等</td><td>Interop 2026（20分野）、Ladybirdアルファ予定、AIブラウザ台頭</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============ S12 ============ -->
+<section id="s12">
+<h2>13. 出典・参考資料／本報告書の留意事項</h2>
+
+<h3>13-1. 一次情報（仕様原文）</h3>
+<ul>
+<li><a class="ext" href="https://html.spec.whatwg.org/" target="_blank" rel="noopener">HTML Living Standard（WHATWG）</a> ― 現行唯一のHTML正式仕様</li>
+<li><a class="ext" href="https://dom.spec.whatwg.org/" target="_blank" rel="noopener">DOM Standard（WHATWG）</a></li>
+<li><a class="ext" href="https://www.w3.org/Style/CSS/" target="_blank" rel="noopener">W3C CSSホーム</a>／<a class="ext" href="https://www.w3.org/TR/css/" target="_blank" rel="noopener">CSS Snapshot</a></li>
+<li><a class="ext" href="https://tc39.es/ecma262/" target="_blank" rel="noopener">ECMA-262（TC39）</a>／<a class="ext" href="https://github.com/tc39/proposals" target="_blank" rel="noopener">TC39提案一覧</a></li>
+<li><a class="ext" href="https://www.w3.org/2021/03/WHATWG-W3C-MOU.html" target="_blank" rel="noopener">WHATWG-W3C覚書</a></li>
+</ul>
+
+<h3>13-2. 2026年動向の裏取りに使用した主な情報源（検索実施日：2026年8月9日）</h3>
+<ul>
+<li>ブラウザ勢力図：<a class="ext" href="https://www.webfuse.com/browser-landscape" target="_blank" rel="noopener">Webfuse - The 2026 Browser Landscape</a>／<a class="ext" href="https://technologychecker.io/blog/chrome-market-share" target="_blank" rel="noopener">TechnologyChecker</a>／<a class="ext" href="https://voxbooster.com/blog/browser-market-share-statistics-2026/" target="_blank" rel="noopener">VoxBooster統計</a></li>
+<li>Interop 2026：<a class="ext" href="https://hacks.mozilla.org/2026/02/launching-interop-2026/" target="_blank" rel="noopener">Mozilla Hacks</a>／<a class="ext" href="https://webkit.org/blog/17818/announcing-interop-2026/" target="_blank" rel="noopener">WebKit Blog</a>／<a class="ext" href="https://blogs.windows.com/msedgedev/2026/02/12/microsoft-edge-and-interop-2026/" target="_blank" rel="noopener">Microsoft Edge Blog</a>／<a class="ext" href="https://www.igalia.com/news/interop-2026.html" target="_blank" rel="noopener">Igalia</a></li>
+<li>ES2026：<a class="ext" href="https://socket.dev/blog/tc39-advances-temporal-to-stage-4" target="_blank" rel="noopener">Socket（Temporal Stage 4）</a>／<a class="ext" href="https://thenewstack.io/es2026-solves-javascript-headaches-with-dates-math-and-modules/" target="_blank" rel="noopener">The New Stack</a>／<a class="ext" href="https://pvs-studio.com/en/blog/posts/js/1388/" target="_blank" rel="noopener">PVS-Studio digest</a></li>
+<li>CSS新機能・Baseline：<a class="ext" href="https://web.dev/blog/baseline-digest-may-2026" target="_blank" rel="noopener">web.dev Baseline digest（2026年5月）</a>／<a class="ext" href="https://blog.logrocket.com/css-in-2026/" target="_blank" rel="noopener">LogRocket - CSS in 2026</a></li>
+<li>HTTP/3普及率：<a class="ext" href="https://pulse.internetsociety.org/blog/why-http-3-is-eating-the-world" target="_blank" rel="noopener">Internet Society Pulse</a>／<a class="ext" href="https://technologychecker.io/blog/http-protocol-adoption" target="_blank" rel="noopener">TechnologyChecker HTTP adoption</a></li>
+<li>独立エンジン：<a class="ext" href="https://ladybird.org/" target="_blank" rel="noopener">Ladybird公式</a>／<a class="ext" href="https://www.makeuseof.com/ladybird-new-browser-engine-coming-2026/" target="_blank" rel="noopener">MakeUseOf</a></li>
+<li>Cookie政策：<a class="ext" href="https://privacysandbox.google.com/blog/privacy-sandbox-next-steps" target="_blank" rel="noopener">Google Privacy Sandbox公式ブログ</a>／<a class="ext" href="https://www.didomi.io/blog/google-chrome-third-party-cookies-april-2025" target="_blank" rel="noopener">Didomi解説</a></li>
+</ul>
+
+<h3>13-3. 本報告書の留意事項（確度の区分）</h3>
+<div class="box warn">
+<div class="ttl">数値・事実の確度について</div>
+<ul>
+<li><strong>歴史的事実（〜2024年頃）</strong>：確立した一次情報に基づく体系知識であり、確度は高い。ただし歴代シェア数値（IE6最盛期、Firefox最盛期等）は当時から調査会社により数ポイントの幅があり、本文では幅を明示した。</li>
+<li><strong>2025〜2026年の動向</strong>：本日実施のWeb検索で裏取りしたが、市場シェア・普及率は<strong>計測方法により大きく異なる</strong>（例：HTTP/3普及率21〜39%）。単一の数値を確定値として扱わないこと。</li>
+<li><strong>未確認事項</strong>：(1) CSS新着機能（if()、型付きattr()、masonry等）の全ブラウザ安定対応状況の個別詳細、(2) DMA適用後にEU圏で他社エンジン版iOSブラウザが実際に出荷されたかどうか、(3) AIブラウザの正確なシェア。これらは本調査では確認できておらず、断定を避けた。</li>
+<li>ES2025とES2026の機能割当は情報源間で記載の揺れがあったため、複数出典の突合で整理したが、正確な帰属はTC39公式（<a class="ext" href="https://tc39.es/" target="_blank" rel="noopener">tc39.es</a>）での確認を推奨する。</li>
+</ul>
+</div>
+</section>
+
+<footer>
+<p>HTML・CSS・JavaScript とWebブラウザ ― 仕様・動作原理・歴史の変遷 総合調査報告書（2026年8月9日作成）</p>
+</footer>
+</div>
+</body>
+</html>
